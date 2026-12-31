@@ -14,7 +14,10 @@
         font-family: 'Playpen Sans', cursive;
     }
 
-    #canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+    #canvas {
+        position: absolute; top: 0; left: 0; z-index: 1;
+        will-change: transform;
+    }
 
     .content {
         position: relative; z-index: 2;
@@ -39,13 +42,20 @@
         margin-bottom: 30px;
         letter-spacing: 3px;
         color: #ffa500;
-        filter: url(#frost-inner) drop-shadow(4px 4px 0px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(130, 225, 255, 0.4));
+        will-change: contents;
+        text-shadow:
+            0 0 10px rgba(124, 228, 255, 0.9),
+            0 0 22px rgba(124, 228, 255, 0.6),
+            4px 4px 0px rgba(0,0,0,0.55);
     }
 
     .timer.final-minute {
         font-size: 28vw;
         color: #ffd700;
-        filter: url(#frost-inner-gold) drop-shadow(0 0 30px rgba(255, 215, 0, 0.75)) drop-shadow(0 0 60px rgba(140, 232, 255, 0.5));
+        text-shadow:
+            0 0 18px rgba(155, 238, 255, 0.95),
+            0 0 38px rgba(155, 238, 255, 0.7),
+            0 0 60px rgba(255, 215, 0, 0.55);
         animation: pulseFinal 1s infinite ease-in-out;
     }
 
@@ -163,33 +173,6 @@
 </head>
 <body>
 
-    <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
-        <defs>
-            <filter id="frost-inner" x="-30%" y="-30%" width="160%" height="160%">
-                <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="dilated"/>
-                <feGaussianBlur in="dilated" stdDeviation="6" result="blurred"/>
-                <feComposite in="blurred" in2="SourceAlpha" operator="out" result="outerEdge"/>
-                <feFlood flood-color="#7ce4ff" flood-opacity="1" result="frostColor"/>
-                <feComposite in="frostColor" in2="outerEdge" operator="in" result="frostGlow"/>
-                <feMerge>
-                    <feMergeNode in="frostGlow"/>
-                    <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-            </filter>
-            <filter id="frost-inner-gold" x="-30%" y="-30%" width="160%" height="160%">
-                <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="dilated"/>
-                <feGaussianBlur in="dilated" stdDeviation="16" result="blurred"/>
-                <feComposite in="blurred" in2="SourceAlpha" operator="out" result="outerEdge"/>
-                <feFlood flood-color="#9beeff" flood-opacity="1" result="frostColor"/>
-                <feComposite in="frostColor" in2="outerEdge" operator="in" result="frostGlow"/>
-                <feMerge>
-                    <feMergeNode in="frostGlow"/>
-                    <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-            </filter>
-        </defs>
-    </svg>
-
     <div class="controls-wrapper">
         <div class="controls" id="ui-controls">
             <button class="btn btn-text" onclick="cycleTestState()" id="test-btn">TEST</button>
@@ -236,7 +219,7 @@
         let nextMemeTimer = null;
         let wishHideTimeout = null;
         let uiTimeout = null;
-        let nIdx = 0, wIdx = 0;
+        let nIdx = 0;
 
         const translations = {
             uk: {
@@ -296,25 +279,25 @@
                     "нехай цей Новий рік принесе відчуття повної свободи та безмежних можливостей.",
                     "бажаю просто насолоджуватися кожною секундою свого неповторного буття.",
                     "бажаю, щоб Wi-Fi завжди ловив з першого разу, а кава ніколи не встигала охолонути.",
-                    "хай у новому році твої «треба» нарешті поступляться місцем твоїм «хочу».",
+                    "хай у новому році ваші «треба» нарешті поступляться місцем вашим «хочу».",
                     "бажаю стільки приємних несподіванок, щоб на всі дрібні негаразди просто не лишалося місця.",
-                    "нехай усе, що ти відкладав «на потім», цього року складеться легко й навіть краще, ніж планувалося.",
+                    "нехай усе, що ви відкладали «на потім», цього року складеться легко й навіть краще, ніж планувалося.",
                     "бажаю завжди знаходити саме ті слова — і для інших, і для себе, коли потрібно себе підтримати.",
-                    "хай у твоєму житті частіше трапляються люди, поруч з якими не хочеться перевіряти телефон.",
-                    "бажаю, щоб усі твої дедлайни рухалися самі, а натхнення приходило вдень, а не о третій ночі.",
+                    "хай у вашому житті частіше трапляються люди, поруч з якими не хочеться перевіряти телефон.",
+                    "бажаю, щоб усі ваші дедлайни рухалися самі, а натхнення приходило вдень, а не о третій ночі.",
                     "нехай гроші поводяться як хороші друзі: заходять часто, без зайвих драм і залишаються надовго.",
                     "бажаю прокидатися раніше будильника не від тривоги, а від цікавості до нового дня.",
-                    "хай кожна твоя дивна ідея знаходить підтримку, бюджет і трохи магії для реалізації.",
+                    "хай кожна ваша дивна ідея знаходить підтримку, бюджет і трохи магії для реалізації.",
                     "бажаю, щоб у кишенях завжди знаходився приємний сюрприз, а в голові — тиша, коли вона потрібна.",
                     "нехай цей рік дасть привід озирнутися в грудні й сказати: «Ого, а це було круто!»",
                     "бажаю навчитися без докорів сумління казати «ні» всьому зайвому і «так» — справжньому.",
                     "хай улюблені серіали не закривають на найцікавішому місці, а улюблені пісні завжди звучать вчасно.",
                     "бажаю менше порожніх балачок і більше вечорів, коли смієтеся до сліз без жодної причини.",
-                    "нехай здоров’я буде таким, щоб ти про нього згадував лише тоді, коли треба сказати «дякую».",
+                    "нехай здоров’я буде таким, щоб про нього згадували лише тоді, коли треба сказати «дякую».",
                     "бажаю, щоб техніка не глючила, дроти не плуталися, а світло було і в хаті, і в голові.",
-                    "хай кожен твій ризик цього року окупається вдвічі — і досвідом, і результатом.",
+                    "хай кожен ваш ризик цього року окупається вдвічі — і досвідом, і результатом.",
                     "бажаю знайти своє місце сили, де можна просто видихнути й не поспішати нікуди.",
-                    "нехай 2027-й стане роком, у якому тобі не доведеться доводити комусь, що ти молодець — ти й так це знаєш."
+                    "нехай 2027-й стане роком, у якому вам не доведеться доводити комусь свою цінність — ви й так її знаєте."
                 ]
             },
             en: {
@@ -594,7 +577,7 @@
         function initCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-            particles = Array.from({ length: 180 }, () => new Particle());
+            particles = Array.from({ length: 90 }, () => new Particle());
         }
 
         function animate() {
