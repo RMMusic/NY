@@ -40,6 +40,19 @@
         color: #ffa500;
         text-shadow: 4px 4px 0px rgba(0,0,0,0.5), 0 0 20px rgba(255, 165, 0, 0.4);
     }
+
+    .timer.final-minute {
+        font-size: 28vw;
+        color: #ffd700;
+        text-shadow: 0 0 40px rgba(255, 215, 0, 0.8), 0 0 80px rgba(255, 165, 0, 0.6);
+        animation: pulseFinal 1s infinite ease-in-out;
+    }
+
+    @keyframes pulseFinal {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+        100% { transform: scale(1); }
+    }
     
     .date { 
         font-size: 2rem; 
@@ -95,6 +108,7 @@
 
     @media (max-width: 768px) {
         .timer { font-size: 20vw; }
+        .timer.final-minute { font-size: 40vw; }
         .title { font-size: 1.8rem; }
         .date { font-size: 1.1rem; }
         #wishes { font-size: 1rem; max-width: 90%; left: 5% !important; bottom: 8% !important; }
@@ -192,7 +206,7 @@
             en: { 
                 title: 'New Year', days: ['SUN','MON','TUE','WED','THU','FRI','SAT'], 
                 months: ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], 
-                btn: 'UA', names: ["For Tonya", " For Olya", "For Ruslan"],
+                btn: 'UA', names: ["For Tonya", "For Olya", "For Ruslan"],
                 celebrate: ["YAY!", "CHILL!", "JOY!", "LOVE!", "PEACE!", "WIN!", "GOAL!", "FUN!", "MAGIC!", "GLOW!", "WARM!", "HEALTH!", "DREAMS!", "BOOM!", "SMILE!", "HAPPY NEW YEAR!", "HI!", "OMG!", "TIME!", "COOL!", "WOW!", "SUPER!", "YES!", "NEXT!", "UP!", "BELIEVE!", "Yours!", "Best!", "Hugs!", "Kisses!", "Shine!", "Fly!", "Live!", "Create!", "Dream!", "Do it!", "Love!", "Rejoice!", "Laugh!", "Enjoy!", "Feel!", "Cosmic!", "Done!", "Your time!", "Magic!", "Together!", "Be you!", "Party!", "Have fun!", "Sing!", "Dance!", "Luck!", "Flash!", "Light!", "Kind!", "Power!", "Spirit!", "Cozy!", "Comfort!", "Harmony!", "Calm!", "Free!", "Breath!", "New day!", "Bright!", "Chic!", "Glass!", "Beauty!", "Tender!", "Brave!", "Bold!", "Courage!", "Luck!", "Fortune!", "Chance!", "Option!", "Discovery!", "Travel!", "Impression!", "Surprise!", "Gift!", "Laugh!", "Joy!", "Friend!", "Faith!", "Support!", "Unit!", "Meeting!", "Date!", "Adventure!", "Intrigue!", "Drive!", "Energy!", "Rhythm!", "Life!", "Fate!", "Miracle!", "Fairy!", "Wish!"],
                 wishes: [
                     "may this year be the start of your greatest success story and self-discovery.",
@@ -275,9 +289,28 @@
 
         function updateClock() {
             const diff = targetDate - new Date().getTime();
-            if (diff <= 0) { startCelebration(); return; }
-            const h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-            document.getElementById('timer').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            const timerEl = document.getElementById('timer');
+
+            if (diff <= 0) {
+                timerEl.classList.remove('final-minute');
+                startCelebration();
+                return;
+            }
+
+            if (diff < 60000) {
+                const s = Math.ceil(diff / 1000);
+                timerEl.innerText = s;
+                if (!timerEl.classList.contains('final-minute')) {
+                    timerEl.classList.add('final-minute');
+                }
+            } else {
+                const h = Math.floor((diff % 86400000) / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                const s = Math.floor((diff % 60000) / 1000);
+                timerEl.innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                timerEl.classList.remove('final-minute');
+            }
+
             updateDateDisplay();
         }
 
